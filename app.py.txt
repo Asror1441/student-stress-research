@@ -1,0 +1,187 @@
+import re
+import json
+from datetime import datetime
+
+
+def validate_name(name):
+    pattern = r"^[A-Za-z\s\-']+$"
+    return re.match(pattern, name)
+
+def validate_dob(dob):
+    try:
+        datetime.strptime(dob, "%d-%m-%Y")
+        return True
+    except:
+        return False
+
+def validate_student_id(sid):
+    return sid.isdigit()
+
+
+def get_user_info():
+    while True:
+        name = input("Enter your full name: ")
+        if validate_name(name):
+            break
+        else:
+            print("Invalid name. Use only letters, spaces, - and '")
+
+    while True:
+        dob = input("Enter your date of birth (DD-MM-YYYY): ")
+        if validate_dob(dob):
+            break
+        else:
+            print("Invalid date format.")
+
+    while True:
+        sid = input("Enter your Student ID: ")
+        if validate_student_id(sid):
+            break
+        else:
+            print("Student ID must contain only digits.")
+
+    return name, dob, sid
+
+
+def load_questions():
+    return [
+        {"q": "How often do you feel mentally drained after studying?",
+         "options": [("Never",0), ("Rarely",1), ("Sometimes",2), ("Often",3), ("Always",4)]},
+
+        {"q": "How motivated do you feel to complete daily tasks?",
+         "options": [("Very motivated",0), ("Motivated",1), ("Neutral",2), ("Low",3), ("Very low",4)]},
+
+        {"q": "How frequently do you feel distracted?",
+         "options": [("Never",0), ("Rarely",1), ("Sometimes",2), ("Often",3), ("Always",4)]},
+
+        {"q": "How satisfied are you with your daily routine?",
+         "options": [("Very satisfied",0), ("Satisfied",1), ("Neutral",2), ("Unsatisfied",3), ("Very unsatisfied",4)]},
+
+        {"q": "How often do you feel pressure from deadlines?",
+         "options": [("Never",0), ("Rarely",1), ("Sometimes",2), ("Often",3), ("Always",4)]},
+
+        {"q": "How often do you feel calm and relaxed?",
+         "options": [("Always",0), ("Often",1), ("Sometimes",2), ("Rarely",3), ("Never",4)]},
+
+        {"q": "How frequently do you worry about the future?",
+         "options": [("Never",0), ("Rarely",1), ("Sometimes",2), ("Often",3), ("Always",4)]},
+
+        {"q": "How often do you feel confident in your decisions?",
+         "options": [("Always",0), ("Often",1), ("Sometimes",2), ("Rarely",3), ("Never",4)]},
+
+        {"q": "How often do you feel overwhelmed by responsibilities?",
+         "options": [("Never",0), ("Rarely",1), ("Sometimes",2), ("Often",3), ("Always",4)]},
+
+        {"q": "How often do you take breaks while studying?",
+         "options": [("Always",0), ("Often",1), ("Sometimes",2), ("Rarely",3), ("Never",4)]},
+
+        {"q": "How often do you feel socially connected?",
+         "options": [("Always",0), ("Often",1), ("Sometimes",2), ("Rarely",3), ("Never",4)]},
+
+        {"q": "How often do you feel frustrated without clear reason?",
+         "options": [("Never",0), ("Rarely",1), ("Sometimes",2), ("Often",3), ("Always",4)]},
+
+        {"q": "How often do you feel energetic during the day?",
+         "options": [("Always",0), ("Often",1), ("Sometimes",2), ("Rarely",3), ("Never",4)]},
+
+        {"q": "How often do you feel emotionally balanced?",
+         "options": [("Always",0), ("Often",1), ("Sometimes",2), ("Rarely",3), ("Never",4)]},
+
+        {"q": "How often do you feel anxious in new situations?",
+         "options": [("Never",0), ("Rarely",1), ("Sometimes",2), ("Often",3), ("Always",4)]}
+    ]
+
+
+def conduct_survey(questions):
+    total_score = 0
+
+    for i, q in enumerate(questions, 1):
+        print(f"\nQ{i}: {q['q']}")
+        
+        for idx, option in enumerate(q['options'], 1):
+            print(f"{idx}. {option[0]}")
+
+        while True:
+            try:
+                choice = int(input("Choose option: "))
+                if 1 <= choice <= len(q['options']):
+                    total_score += q['options'][choice-1][1]
+                    break
+                else:
+                    print("Invalid choice.")
+            except:
+                print("Enter a number.")
+
+    return total_score
+
+
+def get_result(score):
+    if score <= 20:
+        return "Excellent mental state"
+    elif score <= 40:
+        return "Good condition, minor stress"
+    elif score <= 60:
+        return "Moderate stress level"
+    elif score <= 80:
+        return "High stress level"
+    else:
+        return "Critical psychological state"
+
+
+def save_result(data):
+    choice = input("Save results? (yes/no): ").lower()
+
+    if choice == "yes":
+        with open("results.json", "w") as f:
+            json.dump(data, f, indent=4)
+        print("Saved to results.json")
+
+
+def load_result():
+    try:
+        with open("results.json", "r") as f:
+            data = json.load(f)
+            print("\n--- Loaded Result ---")
+            for key, value in data.items():
+                print(f"{key}: {value}")
+    except:
+        print("No saved file found.")
+
+
+def main():
+    print("1. Start new questionnaire")
+    print("2. Load existing results")
+
+    choice = input("Enter choice: ")
+
+    if choice == "1":
+        name, dob, sid = get_user_info()
+        questions = load_questions()
+        score = conduct_survey(questions)
+        result = get_result(score)
+
+        print("\n--- RESULT ---")
+        print(f"Name: {name}")
+        print(f"Score: {score}")
+        print(f"State: {result}")
+
+        data = {
+            "Name": name,
+            "DOB": dob,
+            "Student ID": sid,
+            "Score": score,
+            "State": result
+        }
+
+        save_result(data)
+
+    elif choice == "2":
+        load_result()
+    else:
+        print("Invalid choice")
+
+
+if __name__ == "__main__":
+    main()
+
+
